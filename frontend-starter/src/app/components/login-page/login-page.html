@@ -1,0 +1,51 @@
+<section class="card">
+  <h1>Connexion</h1>
+
+  @if (error()) {
+    <div class="error-banner" role="alert">{{ error() }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <label>
+      Email
+      <input
+        type="email"
+        formControlName="email"
+        placeholder="nom@exemple.com"
+        [class.input-invalid]="email.invalid && email.touched"
+        autocomplete="email"
+      />
+      @if (email.invalid && email.touched) {
+        @if (email.hasError('required')) {
+          <small class="field-error">L'adresse email est requise.</small>
+        } @else if (email.hasError('email')) {
+          <small class="field-error">Le format de l'adresse email est invalide.</small>
+        }
+      }
+    </label>
+
+    <label>
+      Mot de passe
+      <input
+        type="password"
+        formControlName="password"
+        placeholder="••••••••"
+        [class.input-invalid]="password.invalid && password.touched"
+        autocomplete="current-password"
+      />
+      @if (password.invalid && password.touched) {
+        @if (password.hasError('required')) {
+          <small class="field-error">Le mot de passe est requis.</small>
+        }
+      }
+    </label>
+
+    <button type="submit" [disabled]="loading()">
+      {{ loading() ? 'Connexion en cours...' : 'Se connecter' }}
+    </button>
+  </form>
+
+  <p>
+    Pas encore de compte ? <a routerLink="/register">Créer un compte</a>
+  </p>
+</section>

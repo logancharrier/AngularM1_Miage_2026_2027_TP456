@@ -1,0 +1,58 @@
+<section class="card">
+  <div class="row">
+    <h1>Mon profil</h1>
+    <button type="button" class="btn-secondary" (click)="load()" [disabled]="loading()">
+      {{ loading() ? 'Actualisation...' : 'Actualiser' }}
+    </button>
+  </div>
+
+  @if (successMessage()) {
+    <div class="success-banner" role="alert">{{ successMessage() }}</div>
+  }
+
+  @if (errorMessage()) {
+    <div class="error-banner" role="alert">{{ errorMessage() }}</div>
+  }
+
+  @if (auth.currentUser(); as user) {
+    <div class="user-details">
+      <p>
+        <strong>Nom :</strong> {{ user.name }}<br />
+        <strong>Email :</strong> {{ user.email }}<br />
+        <strong>Membre depuis le :</strong> {{ user.createdAt | slice:0:10 }}
+      </p>
+    </div>
+
+    <hr style="border: none; border-top: 1px solid #e1ebe7; margin: 1.5rem 0;" />
+
+    <h2>Modifier mes informations</h2>
+    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+      <label>
+        Nom complet / d'artiste
+        <input
+          type="text"
+          formControlName="name"
+          [class.input-invalid]="name.invalid && name.touched"
+        />
+        @if (name.invalid && name.touched) {
+          @if (name.hasError('required')) {
+            <small class="field-error">Le nom ne peut pas être vide.</small>
+          } @else if (name.hasError('minlength')) {
+            <small class="field-error">Le nom doit comporter au moins 2 caractères.</small>
+          }
+        }
+      </label>
+      <button type="submit" [disabled]="saving() || form.invalid">
+        {{ saving() ? 'Enregistrement en cours...' : 'Enregistrer les modifications' }}
+      </button>
+    </form>
+
+    <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e1ebe7;">
+      <button type="button" class="btn-danger" (click)="logout()">
+        Se déconnecter
+      </button>
+    </div>
+  } @else if (loading()) {
+    <p>Chargement des informations du profil...</p>
+  }
+</section>
