@@ -1,45 +1,165 @@
 :host { display: block; }
 
-.brand-link {
-  color: white;
-  text-decoration: none;
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--ink);
+  color: #fff;
+  border-bottom: 2px solid var(--signal);
+}
+
+.header-inner {
   display: flex;
-  flex-direction: column;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  max-width: var(--content);
+  margin: 0 auto;
+  padding: .7rem var(--gutter);
 }
 
-.brand-link b {
-  font-size: 1.15rem;
-}
-
-nav a {
+.brand {
+  flex: 0 0 auto;
+  color: var(--signal);
+  font-family: var(--display);
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: .01em;
+  line-height: 1;
   text-decoration: none;
-  padding: 0.4rem 0.75rem;
-  border-radius: 6px;
-  transition: background-color 0.15s ease;
 }
+.brand:hover { color: #fff; }
 
-nav a:hover {
-  background-color: rgba(255, 255, 255, 0.15);
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: .15rem;
+  min-width: 0;
 }
-
-nav a.active {
-  background-color: rgba(255, 255, 255, 0.25);
+.main-nav a {
+  position: relative;
+  padding: .6rem .65rem;
+  border-radius: var(--radius-sm);
+  color: #d7e0eb;
+  font-size: .88rem;
   font-weight: 600;
+  text-decoration: none;
+}
+.main-nav a:hover { background: var(--ink-soft); color: #fff; }
+.main-nav a.active { color: var(--signal); }
+.main-nav a.active::after {
+  content: '';
+  position: absolute;
+  left: .65rem;
+  right: .65rem;
+  bottom: .22rem;
+  height: 2px;
+  background: var(--signal);
 }
 
-.btn-logout {
-  background: transparent;
-  color: #ffcdd2;
-  border: 1px solid rgba(255, 205, 210, 0.4);
-  padding: 0.35rem 0.8rem;
-  border-radius: 6px;
+.header-tools {
+  display: flex;
+  align-items: center;
+  gap: .4rem;
+  margin-left: auto;
+}
+
+.tool-link {
+  padding: .5rem .6rem;
+  border-radius: var(--radius-sm);
+  color: #fff;
+  font-size: .88rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.tool-link:hover, .tool-link.active { background: var(--ink-soft); }
+
+.account-menu { position: relative; }
+.account-menu summary {
+  display: flex;
+  align-items: center;
+  gap: .45rem;
+  padding: .28rem .45rem .28rem .28rem;
+  border-radius: var(--radius-sm);
+  list-style: none;
   cursor: pointer;
-  font-size: 0.9rem;
-  transition: all 0.15s ease;
+}
+.account-menu summary::-webkit-details-marker { display: none; }
+.account-menu summary:hover, .account-menu[open] summary { background: var(--ink-soft); }
+
+.account-avatar {
+  --avatar-size: 1.9rem;
+  --avatar-font-size: .78rem;
+  --avatar-background: var(--signal);
+  --avatar-ink: var(--ink);
 }
 
-.btn-logout:hover {
-  background: rgba(255, 205, 210, 0.2);
-  color: #ffffff;
-  border-color: #ffcdd2;
+.account-name {
+  max-width: 9rem;
+  overflow: hidden;
+  color: #fff;
+  font-size: .85rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chevron { color: #a9b8ca; transition: transform .15s ease; }
+.account-menu[open] .chevron { transform: rotate(180deg); }
+
+.account-panel {
+  position: absolute;
+  top: calc(100% + .55rem);
+  right: 0;
+  z-index: 40;
+  display: grid;
+  min-width: 12rem;
+  padding: .4rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+}
+.account-panel a,
+.account-panel button {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+  padding: .55rem .6rem;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--ink);
+  font-size: .86rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.account-panel a:hover,
+.account-panel button:hover { background: var(--soft-blue); }
+.account-panel .btn-ghost { color: var(--danger); }
+
+.app-header :focus-visible { outline-color: var(--signal); }
+
+@media (max-width: 800px) {
+  .header-inner {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: .35rem .8rem;
+    padding-block: .55rem;
+  }
+  .brand { grid-column: 1; grid-row: 1; font-size: 1.8rem; }
+  .header-tools { grid-column: 2; grid-row: 1; }
+  .main-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    overflow-x: auto;
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scrollbar-width: none;
+  }
+  .main-nav::-webkit-scrollbar { display: none; }
+  .main-nav a { white-space: nowrap; }
+  .account-name, .chevron { display: none; }
+  .account-menu summary { padding: .2rem; }
 }

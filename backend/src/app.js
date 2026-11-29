@@ -8,10 +8,14 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { User } from "./models/User.js";
 import { Track } from "./models/Track.js";
+import { filters, metadata, paginate, text, validId } from "./routes/catalogue.js";
+import { registerProfilePhotos } from "./routes/profile-photo.js";
+import { registerSocial } from "./routes/social.js";
+import { registerWorkshop, workshopAccess } from "./routes/workshop.js";
 
 // Les fichiers audio restent sur le disque du serveur dans ce TP.
 // MongoDB ne conserve que leurs métadonnées : titre, nom, taille, etc.
-const UPLOADS = path.resolve("data/uploads");
+const UPLOADS = path.resolve(process.env.UPLOAD_DIR || "data/uploads");
 
 try {
   // mkdirSync est utilisé au démarrage : l'application doit disposer de ce
@@ -31,6 +35,7 @@ const SECRET = process.env.JWT_SECRET || "tp1-development-secret";
 const MAX_FILE_SIZE = 25 * 1024 * 1024;
 
 // Les types MIME autorisés correspondent aux formats demandés dans le sujet.
+const allowedExtensions = new Set([".mp3", ".wav", ".ogg", ".m4a", ".mp4"]);
 const allowed = new Set([
   "audio/mpeg",
   "audio/wav",
@@ -67,7 +72,8 @@ function auth(req, res, next) {
   try {
     // jwt.verify vérifie la signature et la date d'expiration du token.
     // On ne logue jamais sa valeur, car un JWT permettrait une usurpation.
-    req.auth = jwt.verify(raw.slice(7), SECRET);
+    req.auth = jwt.verify(raw.slice(7), SECRET, { algorithms: ["HS256"] });
+    if (!validId(req.auth?.sub)) return res.status(401).json({ message: "Identité invalide" });
     console.log(`[auth] Token accepté pour ${req.auth.sub}`);
     next();
   } catch (error) {
@@ -105,10 +111,10 @@ const storage = multer.diskStorage({
  */
 const upload = multer({
   storage,
-  limits: { fileSize: MAX_FILE_SIZE },
+  limits: { fileSize: MAX_FILE_SIZE, files: 1, fields: 8, fieldSize: 4096 },
   fileFilter: (_request, file, callback) => {
     // Seuls les types MIME audio demandés dans le sujet sont acceptés.
-    if (allowed.has(file.mimetype)) {
+    if (allowed.has(file.mimetype) && allowedExtensions.has(path.extname(file.originalname).toLowerCase())) {
       console.log(`[multer] Type accepté : ${file.mimetype}`);
       return callback(null, true);
     }
@@ -147,7 +153,11 @@ export function createApp() {
   // Express ne gère pas nativement le JSON : ce middleware transforme le corps JSON en objet JavaScript 
   // accessible via req.body.
   // Il est placé avant les routes pour que toutes les requêtes JSON soient traitées.
-  app.use(express.json());
+  app.use(express.json({ limit: "24kb" }));
+  app.use("/api", (_req, res, next) => {
+    res.set("Cache-Control", "no-store");
+    next();
+  });
 
   /** Endpoint public utilisé pour vérifier que l'API répond. */
   app.get("/api/health", (_req, res) => {
@@ -245,12 +255,17 @@ export function createApp() {
     }
   });
 
-  /** Modifie uniquement le nom de l'utilisateur connecté. */
+  /** Met à jour le profil de l'utilisateur connecté. */
   app.put("/api/users/me", auth, async (req, res, next) => {
     try {
+      const name = text(req.body?.name, 100);
+      if (name.length < 2) return res.status(400).json({ message: "Le nom doit comporter au moins deux caractères." });
+      const values = { name };
+      if (typeof req.body?.pseudo === "string") values.pseudo = text(req.body.pseudo, 32);
+      if (typeof req.body?.bio === "string") values.bio = text(req.body.bio, 240);
       const user = await User.findByIdAndUpdate(
         req.auth.sub,
-        { $set: { name: req.body?.name } },
+        { $set: values },
         { new: true, runValidators: true },
       );
 
@@ -267,57 +282,11 @@ export function createApp() {
     }
   });
 
-  /** Retourne une page des pistes appartenant exclusivement à l'utilisateur. */
-  app.get("/api/tracks", auth, async (req, res, next) => {
-    try {
-      const page = Math.max(1, Number(req.query.page) || 1);
-      const limit = Math.min(20, Math.max(1, Number(req.query.limit) || 5));
-      const filter = { ownerId: req.auth.sub };
-
-      console.log(`[tracks] Lecture page=${page}, limit=${limit}, user=${req.auth.sub}`);
-
-      // La lecture des pistes et le comptage total sont parallélisés pour réduire la latence.
-      // on utilise Promise.all pour exécuter les deux opérations en parallèle. 
-      // Track.find() récupère les pistes de l'utilisateur avec pagination, 
-      // tandis que Track.countDocuments() compte le nombre total de pistes pour cet utilisateur.
-      // Promise.all attend que les deux opérations soient terminées avant de continuer et les résultats
-        // sont stockés dans les variables items et total.
-      const [items, total] = await Promise.all([
-        Track.find(filter)
-          .sort({ createdAt: -1 })
-          .skip((page - 1) * limit)
-          .limit(limit)
-          .select("-storedName")
-          .lean(),
-        Track.countDocuments(filter),
-      ]);
-
-      // items.map(track) crée un nouveau tableau publicItems en transformant chaque piste pour inclure 
-      // uniquement les champs nécessaires à l'API.
-      // L'identifiant MongoDB (_id) est converti en chaîne de caractères (id) pour être plus lisible 
-      // côté frontend.
-      // Le champ _id (généré par MongoDB) est supprimé pour éviter de l'exposer dans la réponse JSON.
-      const publicItems = items.map((track) => ({
-        ...track,
-        id: String(track._id),
-        _id: undefined,
-      }));
-
-      console.log(`[tracks] ${publicItems.length} piste(s) envoyée(s) sur ${total}`);
-
-      // envoi de la réponse JSON avec les pistes publiques, la page actuelle, la limite par page, 
-      // le nombre total de pistes et le nombre total de pages.
-      res.json({
-        items: publicItems,
-        page,
-        limit,
-        total,
-        pages: Math.max(1, Math.ceil(total / limit)),
-      });
-    } catch (error) {
-      console.error("[tracks] Erreur de pagination", error);
-      next(error);
-    }
+  app.get("/api/tracks", auth, async (req, res) => {
+    const filter = { ...filters(req.query), ownerId: req.auth.sub };
+    if (req.query.visibility === "public") filter.publishedAt = { $type: "date" };
+    if (req.query.visibility === "private") filter.publishedAt = null;
+    res.json(await paginate(Track, filter, req.query, { createdAt: -1 }, track => track.toPublic()));
   });
 
   /**
@@ -342,9 +311,15 @@ export function createApp() {
           return res.status(400).json({ message: "Fichier audio requis" });
         }
 
+        if (req.file.size === 0) {
+          await fsPromises.unlink(path.join(UPLOADS, req.file.filename));
+          return res.status(400).json({ message: "Le fichier audio est vide." });
+        }
+
         const track = await Track.create({
           ownerId: req.auth.sub,
-          title: req.body.title || req.file.originalname,
+          ...metadata(req.body),
+          title: text(req.body.title, 120) || text(req.file.originalname, 120),
           originalName: req.file.originalname,
           storedName: req.file.filename,
           mimeType: req.file.mimetype,
@@ -375,68 +350,22 @@ export function createApp() {
     },
   );
 
-  /** Envoie le contenu binaire d'une piste après vérification de sa propriété. */
+  // Endpoint V1 conservé pour le lecteur de la bibliothèque des TP1–3.
   app.get("/api/tracks/:id/audio", auth, async (req, res, next) => {
-    try {
-      const track = await Track.findOne({
-        _id: req.params.id,
-        ownerId: req.auth.sub,
-      }).select("+storedName");
-
-      if (!track) {
-        console.warn(`[tracks] Audio introuvable ou interdit : ${req.params.id}`);
-        return res.status(404).json({ message: "Piste inconnue" });
-      }
-
-      const audioPath = path.join(UPLOADS, track.storedName);
-      res.type(track.mimeType);
-      // Ce callback permet de loguer le succès ou l'erreur du transfert.
-      res.sendFile(audioPath, (error) => {
-        if (error) {
-          console.error(`[tracks] Erreur d'envoi audio ${track.id}`, error);
-          if (!res.headersSent) next(error);
-          return;
-        }
-        console.log(`[tracks] Audio envoyé : ${track.id}`);
-      });
-    } catch (error) {
-      console.error("[tracks] Erreur de préparation du flux audio", error);
-      next(error);
+    if (!validId(req.params.id)) return res.status(404).json({ message: "Piste inconnue" });
+    const track = await Track.findById(req.params.id).select("+storedName");
+    if (!await workshopAccess(track, req.auth.sub)) {
+      return res.status(404).json({ message: "Piste inconnue" });
     }
+    res.set("X-Content-Type-Options", "nosniff").type(track.mimeType);
+    res.sendFile(track.storedName, { root: UPLOADS, cacheControl: false }, error => {
+      if (error) next(error);
+    });
   });
 
-  /** Supprime la métadonnée et le fichier physique correspondant. */
-  app.delete("/api/tracks/:id", auth, async (req, res, next) => {
-    try {
-      const track = await Track.findOneAndDelete({
-        _id: req.params.id,
-        ownerId: req.auth.sub,
-      }).select("+storedName");
-
-      if (!track) {
-        console.warn(`[tracks] Suppression impossible : ${req.params.id}`);
-        return res.status(404).json({ message: "Piste inconnue" });
-      }
-
-      const audioPath = path.join(UPLOADS, track.storedName);
-      try {
-        await fsPromises.unlink(audioPath);
-        console.log(`[tracks] Fichier supprimé : ${audioPath}`);
-      } catch (error) {
-        // L'exception n'est volontairement pas ignorée : l'administrateur doit
-        // voir ce fichier orphelin si sa suppression échoue.
-        console.error(`[tracks] Fichier audio non supprimé : ${audioPath}`, error);
-        return res.status(500).json({
-          message: "Métadonnée supprimée, mais fichier audio non supprimé",
-        });
-      }
-
-      res.status(204).end();
-    } catch (error) {
-      console.error("[tracks] Erreur de suppression", error);
-      next(error);
-    }
-  });
+  registerProfilePhotos(app, auth);
+  registerSocial(app, auth);
+  registerWorkshop(app, auth, upload, UPLOADS);
 
   /** Gestionnaire central des erreurs connues de l'application. */
   app.use((error, _req, res, next) => {
@@ -455,7 +384,12 @@ export function createApp() {
       return res.status(404).json({ message: "Ressource inconnue" });
     }
 
-    next(error);
+    if (res.headersSent) return next(error);
+    if (error?.status === 404) return res.status(404).json({ message: "Fichier audio introuvable." });
+    if (error?.status >= 400 && error.status < 500) {
+      return res.status(error.status).json({ message: "Requête invalide." });
+    }
+    res.status(500).json({ message: "Le serveur n’a pas pu traiter la demande." });
   });
 
   return app;

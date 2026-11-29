@@ -1,58 +1,113 @@
-<section class="card">
-  <div class="row">
-    <h1>Mon profil</h1>
-    <button type="button" class="btn-secondary" (click)="load()" [disabled]="loading()">
-      {{ loading() ? 'Actualisation...' : 'Actualiser' }}
-    </button>
+<header class="page-head">
+  <div class="page-head__bar">
+    <div>
+      <h1>Mon profil</h1>
+      <p class="lead">Ton identité d’artiste et les informations de ton compte.</p>
+    </div>
+    <div class="page-head__actions">
+      <button type="button" (click)="load()" [disabled]="loading() || photoBusy() || saving()">
+        {{ loading() ? 'Actualisation…' : 'Actualiser' }}
+      </button>
+    </div>
   </div>
+</header>
 
-  @if (successMessage()) {
-    <div class="success-banner" role="alert">{{ successMessage() }}</div>
-  }
+@if (successMessage()) { <div class="notice notice--success" role="alert">{{ successMessage() }}</div> }
+@if (errorMessage()) { <div class="notice notice--error" role="alert">{{ errorMessage() }}</div> }
 
-  @if (errorMessage()) {
-    <div class="error-banner" role="alert">{{ errorMessage() }}</div>
-  }
+@if (auth.currentUser(); as user) {
+  <div class="profile-layout">
+    <aside class="identity">
+      <app-profile-avatar
+        class="identity__avatar"
+        [name]="user.pseudo || user.name"
+        [url]="photo()"
+        aria-hidden="true"
+      />
 
-  @if (auth.currentUser(); as user) {
-    <div class="user-details">
-      <p>
-        <strong>Nom :</strong> {{ user.name }}<br />
-        <strong>Email :</strong> {{ user.email }}<br />
-        <strong>Membre depuis le :</strong> {{ user.createdAt | slice:0:10 }}
-      </p>
-    </div>
+      <div class="identity__name">
+        <h2>{{ user.pseudo || user.name }}</h2>
+        @if (user.pseudo) { <p class="muted">{{ user.name }}</p> }
+      </div>
 
-    <hr style="border: none; border-top: 1px solid #e1ebe7; margin: 1.5rem 0;" />
+      <dl class="identity__meta">
+        <div>
+          <dt>E-mail</dt>
+          <dd>{{ user.email }}</dd>
+        </div>
+        <div>
+          <dt>Membre depuis</dt>
+          <dd><time [attr.datetime]="user.createdAt">{{ user.createdAt | date:'dd/MM/yyyy' }}</time></dd>
+        </div>
+      </dl>
 
-    <h2>Modifier mes informations</h2>
-    <form [formGroup]="form" (ngSubmit)="save()" novalidate>
-      <label>
-        Nom complet / d'artiste
-        <input
-          type="text"
-          formControlName="name"
-          [class.input-invalid]="name.invalid && name.touched"
-        />
-        @if (name.invalid && name.touched) {
-          @if (name.hasError('required')) {
-            <small class="field-error">Le nom ne peut pas être vide.</small>
-          } @else if (name.hasError('minlength')) {
-            <small class="field-error">Le nom doit comporter au moins 2 caractères.</small>
-          }
+      <section class="identity__photo" aria-labelledby="photo-heading">
+        <h3 id="photo-heading">Photo de profil</h3>
+        <label>
+          Choisir une photo
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            aria-describedby="photo-help"
+            [disabled]="photoBusy() || loading() || saving()"
+            (change)="choosePhoto($event)"
+          />
+          <span id="photo-help" class="field-help">JPG, PNG ou WebP, 2 Mo maximum.</span>
+        </label>
+
+        @if (user.hasPhoto) {
+          <button type="button" class="btn btn-sm" (click)="removePhoto()" [disabled]="photoBusy() || loading() || saving()">
+            Supprimer la photo
+          </button>
         }
-      </label>
-      <button type="submit" [disabled]="saving() || form.invalid">
-        {{ saving() ? 'Enregistrement en cours...' : 'Enregistrer les modifications' }}
-      </button>
-    </form>
 
-    <div style="margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #e1ebe7;">
-      <button type="button" class="btn-danger" (click)="logout()">
-        Se déconnecter
-      </button>
-    </div>
-  } @else if (loading()) {
-    <p>Chargement des informations du profil...</p>
-  }
-</section>
+        @if (photoBusy()) { <p class="status" role="status">Traitement de la photo…</p> }
+        @if (photoStatus()) { <div class="notice notice--success" role="status">{{ photoStatus() }}</div> }
+        @if (photoError()) { <div class="notice notice--error" role="alert">{{ photoError() }}</div> }
+      </section>
+
+      <div class="identity__session">
+        <button type="button" class="btn-danger" (click)="logout()">Se déconnecter</button>
+      </div>
+    </aside>
+
+    <section class="panel" aria-labelledby="profile-info">
+      <div class="panel__head">
+        <h2 id="profile-info">Modifier mes informations</h2>
+      </div>
+      <div class="panel__body">
+        <form class="profile-form" [formGroup]="form" (ngSubmit)="save()" novalidate>
+          <label>
+            Nom complet / d’artiste
+            <input type="text" formControlName="name" [class.input-invalid]="name.invalid && name.touched" />
+            @if (name.invalid && name.touched) {
+              @if (name.hasError('required')) {
+                <small class="field-error">Le nom ne peut pas être vide.</small>
+              } @else if (name.hasError('minlength')) {
+                <small class="field-error">Le nom doit comporter au moins 2 caractères.</small>
+              }
+            }
+          </label>
+
+          <label>Pseudo <input formControlName="pseudo" maxlength="32" /></label>
+
+          <label>
+            Bio
+            <textarea formControlName="bio" rows="4" maxlength="240" aria-describedby="public-profile-help"></textarea>
+          </label>
+          <small id="public-profile-help" class="field-help">
+            Tes publications affichent ton pseudo ou ton nom, ta bio et ta photo de profil.
+          </small>
+
+          <div class="form-actions">
+            <button type="submit" class="btn-primary" [disabled]="saving() || loading() || photoBusy() || form.invalid">
+              {{ saving() ? 'Enregistrement…' : 'Enregistrer les modifications' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+} @else if (loading()) {
+  <p class="status" role="status">Chargement des informations du profil…</p>
+}

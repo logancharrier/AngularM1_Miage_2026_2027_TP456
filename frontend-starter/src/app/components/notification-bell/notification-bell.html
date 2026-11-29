@@ -1,0 +1,57 @@
+<details #bell class="bell" (keydown.escape)="bell.open = false; toggle.focus()">
+  <summary
+    #toggle
+    [attr.aria-label]="'Notifications, ' + notices.unread() + (notices.unread() === 1 ? ' non lue' : ' non lues')"
+  >
+    <svg class="bell-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+      <path
+        d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      />
+      <path d="M10 21h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" />
+    </svg>
+    @if (notices.unread() > 0) {
+      <span class="count" aria-hidden="true">{{ notices.unread() > 99 ? '99+' : notices.unread() }}</span>
+    }
+  </summary>
+
+  <section class="bell-panel" aria-label="Notifications récentes">
+    <header class="bell-heading">
+      <strong>Notifications</strong>
+      @if (notices.unread() > 0) {
+        <button type="button" class="btn btn-sm" (click)="notices.mark()" [disabled]="notices.marking()">
+          Tout marquer comme lu
+        </button>
+      }
+    </header>
+
+    <div class="bell-list">
+      @for (notice of notices.items().slice(0, 5); track notice.id) {
+        <a
+          class="bell-item"
+          [class.bell-item--unread]="!notice.readAt"
+          [routerLink]="notice.trackId ? ['/tracks', notice.trackId] : ['/amis']"
+          (click)="openNotice(notice, bell)"
+        >
+          <span class="bell-item__text">{{ label(notice) }}</span>
+          <time [attr.datetime]="notice.createdAt">{{ notice.createdAt | date:"dd/MM/yyyy 'à' HH:mm" }}</time>
+        </a>
+      } @empty {
+        @if (!notices.loading() && !notices.error()) {
+          <p class="bell-empty muted">Aucune notification.</p>
+        }
+      }
+    </div>
+
+    @if (notices.loading()) { <p class="status bell-status" role="status">Chargement…</p> }
+    @if (notices.error()) { <p class="notice notice--error bell-error" role="alert">{{ notices.error() }}</p> }
+
+    <footer class="bell-footer">
+      <a class="bell-history" routerLink="/notifications" (click)="bell.open = false">Toutes les notifications</a>
+    </footer>
+  </section>
+</details>

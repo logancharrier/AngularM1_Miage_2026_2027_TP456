@@ -1,5 +1,7 @@
 import { Component, ElementRef, inject, OnDestroy, signal, ViewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { HttpEventType } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Track } from '../../shared/models/track.model';
@@ -18,7 +20,7 @@ const ALLOWED_EXTENSIONS = ['.mp3', '.wav', '.ogg', '.m4a', '.mp4'];
 
 @Component({
   selector: 'app-tracks-page',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './tracks-page.html',
   styleUrl: './tracks-page.css',
 })
@@ -54,12 +56,28 @@ export class TracksPageComponent implements OnDestroy {
   readonly audioUrl = signal('');
 
   readonly title = new FormControl('', { nonNullable: true });
+  readonly artist = new FormControl('', { nonNullable: true });
+  readonly description = new FormControl('', { nonNullable: true });
+  readonly tags = new FormControl('', { nonNullable: true });
+  readonly query = new FormControl('', { nonNullable: true });
+  readonly visibility = new FormControl('', { nonNullable: true });
+  private filters = { q: '', visibility: '' };
+  private pendingAudio?: Subscription;
+  private pendingList?: Subscription;
+
+  search(): void {
+    this.filters = { q: this.query.value, visibility: this.visibility.value };
+    this.page.set(1);
+    this.load();
+  }
 
   constructor() {
     this.load();
   }
 
   ngOnDestroy(): void {
+    this.pendingAudio?.unsubscribe();
+    this.pendingList?.unsubscribe();
     // Libération de la mémoire navigateur du dernier Blob audio
     this.revokeCurrentAudioUrl();
   }
@@ -82,9 +100,9 @@ export class TracksPageComponent implements OnDestroy {
     }
 
     // 1. Contrôle taille (<= 25 Mo)
-    if (file.size > MAX_FILE_SIZE) {
+    if (file.size === 0 || file.size > MAX_FILE_SIZE) {
       this.fileValidationError.set(
-        `Le fichier dépasse la taille maximale autorisée (25 Mo). Taille actuelle : ${this.formatSize(file.size)}.`,
+        'Choisis un fichier audio non vide de 25 Mo maximum.',
       );
       this.selectedFile.set(null);
       input.value = '';
@@ -121,7 +139,8 @@ export class TracksPageComponent implements OnDestroy {
     this.loading.set(true);
     this.error.set(null);
 
-    this.service.list(this.page(), 5).subscribe({
+    this.pendingList?.unsubscribe();
+    this.pendingList = this.service.list(this.page(), 5, this.filters).subscribe({
       next: (response) => {
         this.tracks.set(response.items);
         this.page.set(response.page);
@@ -162,7 +181,9 @@ export class TracksPageComponent implements OnDestroy {
 
     const trackTitle = this.title.value.trim() || file.name;
 
-    this.service.upload(file, trackTitle).subscribe({
+    this.service.upload(file, trackTitle, {
+      artist: this.artist.value, description: this.description.value, tags: this.tags.value,
+    }).subscribe({
       next: (event) => {
         if (event.type === HttpEventType.UploadProgress) {
           if (event.total) {
@@ -178,7 +199,13 @@ export class TracksPageComponent implements OnDestroy {
           this.uploadProgress.set(null);
 
           // Vider le formulaire
-          this.title.setValue('');
+          this.title.reset();
+          this.artist.reset();
+          this.description.reset();
+          this.tags.reset();
+          this.query.reset();
+          this.visibility.reset();
+          this.filters = { q: '', visibility: '' };
           this.selectedFile.set(null);
           if (this.fileInputRef?.nativeElement) {
             this.fileInputRef.nativeElement.value = '';
@@ -214,7 +241,8 @@ export class TracksPageComponent implements OnDestroy {
     this.audioError.set(null);
     this.currentTrack.set(track);
 
-    this.service.audio(track.id).subscribe({
+    this.pendingAudio?.unsubscribe();
+    this.pendingAudio = this.service.audio(track.id).subscribe({
       next: (blob) => {
         const objectUrl = URL.createObjectURL(blob);
         this.audioUrl.set(objectUrl);
@@ -256,6 +284,8 @@ export class TracksPageComponent implements OnDestroy {
 
     // Si on supprime la piste en cours de lecture, on stoppe la lecture
     if (this.currentTrack()?.id === track.id) {
+      this.pendingAudio?.unsubscribe();
+      this.audioLoading.set(false);
       this.revokeCurrentAudioUrl();
       this.currentTrack.set(null);
     }

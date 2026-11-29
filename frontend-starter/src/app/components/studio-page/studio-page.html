@@ -1,0 +1,396 @@
+<a class="back-link" [routerLink]="isPublic ? '/decouvrir' : studio()?.canManage ? '/tracks' : '/partages'">
+  ← {{ isPublic ? 'Découvrir' : studio()?.canManage ? 'Mes maquettes' : 'Partagés avec moi' }}
+</a>
+
+@if (loadError()) {
+  <section class="empty-state">
+    <h1>Maquette indisponible</h1>
+    <p role="alert">{{ loadError() }}</p>
+    <div class="form-actions">
+      <button type="button" class="btn-primary" (click)="load()">Réessayer</button>
+    </div>
+  </section>
+} @else if (track(); as item) {
+  <header class="track-head">
+    <h1>{{ item.title }}</h1>
+
+    <div class="track-head__meta">
+      @if (item.artist) { <span class="track-head__artist">{{ item.artist }}</span> }
+      @if (publication(); as release) {
+        @if (release.author; as author) {
+          <span>Publié par <a [routerLink]="['/artistes', author.id]">{{ author.name }}</a></span>
+        }
+        <time [attr.datetime]="release.publishedAt">{{ release.publishedAt | date:'dd/MM/yyyy' }}</time>
+      }
+    </div>
+
+    @if (!isPublic && item.description) { <p class="track-head__desc">{{ item.description }}</p> }
+
+    @if (item.tags?.length) {
+      <ul class="tag-list">
+        @for (tag of item.tags; track tag) { <li>{{ tag }}</li> }
+      </ul>
+    }
+
+    @if (studio()?.message; as message) {
+      <blockquote class="track-head__message">{{ message }}</blockquote>
+    }
+  </header>
+
+  @if (status()) { <div class="notice notice--success" role="status">{{ status() }}</div> }
+  @if (actionError()) { <div class="notice notice--error" role="alert">{{ actionError() }}</div> }
+
+  @if (version(); as selected) {
+    <div class="studio-layout" [class.studio-layout--public]="isPublic">
+      <div class="studio-main">
+        <section class="console" aria-labelledby="listen-title">
+          <div class="console__head">
+            <div>
+              <h2 id="listen-title" class="console__title">Écouter</h2>
+              @if (!isPublic && selected.note) { <p class="console__note">{{ selected.note }}</p> }
+            </div>
+            <p class="console__version">
+              <span>V{{ selected.number }}</span>
+              <small>version</small>
+            </p>
+          </div>
+
+          @if (audioError()) { <div class="notice notice--error" role="alert">{{ audioError() }}</div> }
+
+          @if (audioSource()) {
+            <app-waveform
+              [src]="audioSource()"
+              [duration]="duration()"
+              [currentTime]="seconds()"
+              [markers]="waveMarkers()"
+              (seek)="seek($event)"
+            />
+            <audio
+              #player
+              controls
+              [attr.preload]="isPublic ? 'metadata' : 'auto'"
+              [src]="audioSource()"
+              (loadedmetadata)="syncPlayer()"
+              (durationchange)="syncPlayer()"
+              (timeupdate)="syncPlayer()"
+              (error)="audioFailed()"
+              [attr.aria-label]="'Lecteur de ' + item.title"
+            ></audio>
+          } @else if (audioBusy()) {
+            <p class="status console__status" role="status">Chargement de l’audio…</p>
+          } @else if (audioError() && !isPublic) {
+            <button type="button" class="btn" (click)="loadAudio()">Réessayer la lecture</button>
+          }
+
+          <div class="console__foot">
+            <p class="console__meta">
+              @if (isPublic) {
+                Écoute et téléchargement libres.
+              } @else {
+                {{ selected.originalName }}
+              }
+            </p>
+            @if (isPublic) {
+              <a class="btn btn-signal" [href]="downloadPath()">Télécharger</a>
+            } @else {
+              <button type="button" class="btn" (click)="download()" [disabled]="busy()">Télécharger cette version</button>
+            }
+          </div>
+        </section>
+
+        @if (isPublic && item.description) {
+          <section class="panel" aria-labelledby="about-track-title">
+            <div class="panel__head"><h2 id="about-track-title">À propos du morceau</h2></div>
+            <div class="panel__body"><p class="prose">{{ item.description }}</p></div>
+          </section>
+        }
+
+        @if (!isPublic) {
+          <section class="panel" aria-labelledby="reviews-title">
+            <div class="panel__head">
+              <div>
+                <h2 id="reviews-title">Retours sur la V{{ selected.number }}</h2>
+                <p class="muted review-summary">
+                  {{ reviewCounts().total }} retour{{ reviewCounts().total === 1 ? '' : 's' }}
+                  · {{ reviewCounts().open }} à traiter
+                  · {{ reviewCounts().resolved }} traité{{ reviewCounts().resolved === 1 ? '' : 's' }}
+                </p>
+              </div>
+              <button type="button" class="btn btn-sm" (click)="refreshReviews()">Actualiser</button>
+            </div>
+
+            <div class="panel__body">
+              @if (reviewError()) { <div class="notice notice--error" role="alert">{{ reviewError() }}</div> }
+
+              @if (threads().length) {
+                <div class="review-toolbar">
+                  <div class="review-filters" role="group" aria-label="Filtrer les retours">
+                    <button type="button" [attr.aria-pressed]="reviewFilter() === 'all'" (click)="reviewFilter.set('all')">
+                      Tous <span class="count">{{ reviewCounts().total }}</span>
+                    </button>
+                    <button type="button" [attr.aria-pressed]="reviewFilter() === 'open'" (click)="reviewFilter.set('open')">
+                      À traiter <span class="count">{{ reviewCounts().open }}</span>
+                    </button>
+                    <button type="button" [attr.aria-pressed]="reviewFilter() === 'resolved'" (click)="reviewFilter.set('resolved')">
+                      Traités <span class="count">{{ reviewCounts().resolved }}</span>
+                    </button>
+                  </div>
+                  <div class="review-tools">
+                    <label class="review-sort">
+                      Trier
+                      <select [value]="reviewSort()" (change)="setReviewSort($event)">
+                        <option value="recent">Plus récents</option>
+                        <option value="oldest">Plus anciens</option>
+                        <option value="timestamp">Par repère</option>
+                      </select>
+                    </label>
+                    @if (studio()?.canManage && reviewCounts().open > 0) {
+                      <button
+                        type="button"
+                        class="btn btn-sm"
+                        (click)="resolveAll()"
+                        [disabled]="busy()"
+                        title="Marquer tous les retours à traiter comme traités"
+                      >Tout traiter</button>
+                    }
+                  </div>
+                </div>
+              }
+
+              <form class="review-form" (submit)="$event.preventDefault(); submitReview()">
+                @if (replyTo(); as parent) {
+                  <p class="review-form__reply">
+                    En réponse à {{ parent.author?.pseudo || parent.author?.name || 'un commentaire' }}
+                    <button class="btn btn-ghost btn-sm" type="button" (click)="replyTo.set(null)">Annuler la réponse</button>
+                  </p>
+                }
+
+                <label>
+                  {{ replyTo() ? 'Ta réponse' : 'Ton retour' }}
+                  <textarea rows="3" maxlength="1200" [formControl]="reviewText" placeholder="Écris un commentaire…"></textarea>
+                </label>
+
+                <div class="review-form__foot">
+                  @if (!replyTo() && duration() > 0) {
+                    <label class="check">
+                      <input type="checkbox" [formControl]="atCurrentTime" />
+                      Ajouter au repère {{ time(seconds()) }}
+                    </label>
+                  }
+                  <button type="submit" class="btn-primary" [disabled]="busy() || reviewText.invalid || !reviewText.value.trim()">
+                    {{ replyTo() ? 'Répondre' : 'Envoyer le retour' }}
+                  </button>
+                </div>
+              </form>
+
+              <div class="thread-list">
+                @for (thread of visibleThreads(); track thread.review.id) {
+                  <article class="thread">
+                    <ng-container [ngTemplateOutlet]="message" [ngTemplateOutletContext]="{ $implicit: thread.review }" />
+                    @for (reply of thread.replies; track reply.id) {
+                      <div class="thread__reply">
+                        <ng-container [ngTemplateOutlet]="message" [ngTemplateOutletContext]="{ $implicit: reply }" />
+                      </div>
+                    }
+                  </article>
+                } @empty {
+                  <p class="muted">
+                    @if (reviewFilter() === 'open') {
+                      Aucun retour à traiter sur cette version.
+                    } @else if (reviewFilter() === 'resolved') {
+                      Aucun retour traité sur cette version.
+                    } @else {
+                      Aucun retour sur cette version pour le moment.
+                    }
+                  </p>
+                }
+              </div>
+            </div>
+          </section>
+        }
+      </div>
+
+      <aside class="studio-aside">
+        @if (publication()?.author; as author) {
+          <section class="publisher" aria-labelledby="publisher-title">
+            <div class="publisher__head">
+              <app-profile-avatar
+                class="publisher__avatar"
+                [name]="author.name"
+                [url]="author.photoUrl ?? null"
+                aria-hidden="true"
+              />
+              <div>
+                <h2 id="publisher-title">{{ author.name }}</h2>
+                <p class="muted">Artiste</p>
+              </div>
+            </div>
+            @if (author.bio) { <p class="prose publisher__bio">{{ author.bio }}</p> }
+            <a class="btn btn-sm" [routerLink]="['/artistes', author.id]">Voir le profil</a>
+          </section>
+        }
+
+        @if (!isPublic) {
+          <div class="rail">
+            <section class="rail__section">
+              <h2 class="rail__title">Versions</h2>
+              <ul class="version-list">
+                @for (entry of versions(); track entry.id) {
+                  <li>
+                    <button
+                      type="button"
+                      class="version"
+                      [class.version--active]="entry.id === selected.id"
+                      [attr.aria-pressed]="entry.id === selected.id"
+                      (click)="selectVersion(entry)"
+                      [disabled]="busy() || entry.id === selected.id"
+                    >
+                      <span class="version__num">V{{ entry.number }}</span>
+                      <span class="version__date">{{ entry.createdAt | date:'dd/MM/yyyy' }}</span>
+                      @if (studio()?.publishedVersionId === entry.id) { <span class="chip chip--signal">Publique</span> }
+                    </button>
+                  </li>
+                }
+              </ul>
+
+              @if (studio()?.canManage) {
+                <form class="stack version-upload" (submit)="$event.preventDefault(); uploadVersion(versionInput)">
+                  <label>
+                    Nouvelle version
+                    <input #versionInput type="file" accept=".mp3,.wav,.ogg,.m4a,.mp4" (change)="chooseVersion($event)" [disabled]="busy()" />
+                  </label>
+                  <label>
+                    Note de version
+                    <textarea rows="2" maxlength="600" [formControl]="versionNote"></textarea>
+                  </label>
+                  @if (uploadProgress() !== null) {
+                    <progress max="100" [value]="uploadProgress() ?? 0" aria-label="Progression de l’envoi"></progress>
+                  }
+                  <button type="submit" class="btn-primary" [disabled]="!versionFile() || busy()">Importer la version</button>
+                </form>
+              }
+            </section>
+
+            @if (studio()?.canManage) {
+              <section class="rail__section">
+                <h2 class="rail__title">Publication</h2>
+                @if (studio()?.publishedVersionId) {
+                  <p class="muted">Une version est visible dans Découvrir.</p>
+                  <div class="rail__actions">
+                    <a class="btn btn-sm" [routerLink]="['/decouvrir', item.id]">Voir la page publique</a>
+                    <button type="button" class="btn btn-sm" (click)="publish(null)" [disabled]="busy()">Retirer la publication</button>
+                  </div>
+                } @else {
+                  <p class="muted">Cette maquette est privée.</p>
+                }
+                @if (studio()?.publishedVersionId !== selected.id) {
+                  <button type="button" class="btn-primary" (click)="publish(selected.id)" [disabled]="busy()">Publier la V{{ selected.number }}</button>
+                } @else {
+                  <p class="muted">La V{{ selected.number }} est publique.</p>
+                }
+              </section>
+
+              <section class="rail__section">
+                <h2 class="rail__title">Partage privé</h2>
+                @if (studio()?.shares?.length) {
+                  <ul class="share-list">
+                    @for (share of studio()?.shares; track share.person.id) {
+                      <li class="share-list__item">
+                        <span>{{ share.person.pseudo || share.person.name }}</span>
+                        <button type="button" class="btn btn-sm" (click)="revoke(share.person.id)" [disabled]="busy()">Retirer</button>
+                      </li>
+                    }
+                  </ul>
+                } @else {
+                  <p class="muted">Aucun accès privé pour l’instant.</p>
+                }
+
+                @if (availableFriends().length) {
+                  <form class="stack" (submit)="$event.preventDefault(); share()">
+                    <label>
+                      Choisir un ami
+                      <select [formControl]="sharePerson">
+                        <option value="">Sélectionner</option>
+                        @for (link of availableFriends(); track link.id) {
+                          <option [value]="link.person.id">{{ link.person.pseudo || link.person.name }}</option>
+                        }
+                      </select>
+                    </label>
+                    <label>
+                      Message (facultatif)
+                      <textarea rows="2" maxlength="400" [formControl]="shareMessage"></textarea>
+                    </label>
+                    <button type="submit" class="btn-primary" [disabled]="!sharePerson.value || busy()">Partager</button>
+                  </form>
+                } @else {
+                  <p class="muted">Tous tes amis ont déjà accès ou ta liste est vide. <a routerLink="/amis">Voir mes amis</a></p>
+                }
+              </section>
+
+              <section class="rail__section">
+                <h2 class="rail__title">Informations</h2>
+                <form class="stack" [formGroup]="metadata" (ngSubmit)="saveMetadata()">
+                  <label>Titre <input maxlength="120" formControlName="title" /></label>
+                  <label>Artiste <input maxlength="100" formControlName="artist" /></label>
+                  <label>Description <textarea rows="3" maxlength="600" formControlName="description"></textarea></label>
+                  <label>Tags <input maxlength="400" placeholder="Séparés par des virgules" formControlName="tags" /></label>
+                  <button type="submit" class="btn-primary" [disabled]="metadata.invalid || busy()">Enregistrer</button>
+                </form>
+              </section>
+            }
+          </div>
+        }
+      </aside>
+    </div>
+  }
+} @else if (loading()) {
+  <p class="status" role="status">Chargement de la maquette…</p>
+}
+
+<ng-template #message let-review>
+  @if (review.deleted) {
+    <p class="muted">Commentaire supprimé.</p>
+  } @else {
+    <div class="comment-head">
+      <app-profile-avatar
+        class="comment-avatar"
+        [name]="review.author?.pseudo || review.author?.name || '?'"
+        [url]="review.author?.photoUrl ?? null"
+        aria-hidden="true"
+      />
+      <strong class="comment-author">{{ review.author?.pseudo || review.author?.name || 'Compte supprimé' }}</strong>
+      <time class="comment-time" [attr.datetime]="review.createdAt">{{ review.createdAt | date:'dd/MM/yyyy à HH:mm' }}</time>
+      @if (review.resolved) { <span class="chip chip--signal">Traité</span> }
+      @if (review.edited) { <span class="muted small">Mis à jour</span> }
+      @if (review.second !== null) {
+        <button type="button" class="btn btn-sm timestamp" (click)="seek(review.second)">{{ time(review.second) }}</button>
+      }
+    </div>
+
+    @if (editing()?.id === review.id) {
+      <form class="stack" (submit)="$event.preventDefault(); saveEdit()">
+        <label>Modifier le retour <textarea rows="3" maxlength="1200" [formControl]="editingText"></textarea></label>
+        <div class="form-actions">
+          <button type="submit" class="btn-primary" [disabled]="editingText.invalid || busy()">Enregistrer</button>
+          <button type="button" (click)="editing.set(null)">Annuler</button>
+        </div>
+      </form>
+    } @else {
+      <p class="comment-text">{{ review.text }}</p>
+      <div class="comment-actions">
+        @if (!review.parentId) {
+          <button type="button" class="btn btn-sm" (click)="respond(review)">Répondre</button>
+          @if (studio()?.canManage) {
+            <button type="button" class="btn btn-sm" (click)="resolve(review)" [disabled]="busy()">
+              {{ review.resolved ? 'Rouvrir' : 'Marquer comme traité' }}
+            </button>
+          }
+        }
+        @if (review.author?.id === auth.currentUser()?.id) {
+          <button type="button" class="btn btn-sm" (click)="edit(review)">Modifier</button>
+          <button type="button" class="btn btn-sm btn-danger" (click)="deleteReview(review)" [disabled]="busy()">Supprimer</button>
+        }
+      </div>
+    }
+  }
+</ng-template>

@@ -1,0 +1,47 @@
+<a class="back-link" routerLink="/decouvrir">← Découvrir</a>
+
+@if (profile(); as result) {
+  <header class="artist-hero">
+    <app-profile-avatar
+      class="artist-hero__avatar"
+      [name]="result.artist.name"
+      [url]="result.artist.photoUrl ?? null"
+      aria-hidden="true"
+    />
+    <div class="artist-hero__body">
+      <h1 id="artist-name">{{ result.artist.name }}</h1>
+      @if (result.artist.bio) { <p class="artist-hero__bio">{{ result.artist.bio }}</p> }
+      <p class="artist-hero__count">
+        {{ result.tracks.total }} titre{{ result.tracks.total === 1 ? '' : 's' }} publié{{ result.tracks.total === 1 ? '' : 's' }}
+      </p>
+    </div>
+  </header>
+
+  <section aria-labelledby="artist-tracks">
+    <div class="section-head">
+      <h2 id="artist-tracks">Titres publics</h2>
+      <span class="muted">{{ result.tracks.total }} titre{{ result.tracks.total === 1 ? '' : 's' }}</span>
+    </div>
+
+    <app-track-list
+      [tracks]="result.tracks.items"
+      [showPublisher]="false"
+      [start]="(result.tracks.page - 1) * 9"
+    />
+
+    @if (result.tracks.pages > 1) {
+      <nav class="pager" aria-label="Pages des titres">
+        <button type="button" [disabled]="loading() || result.tracks.page <= 1" (click)="load(result.tracks.page - 1)">Précédent</button>
+        <span>Page {{ result.tracks.page }} sur {{ result.tracks.pages }}</span>
+        <button type="button" [disabled]="loading() || result.tracks.page >= result.tracks.pages" (click)="load(result.tracks.page + 1)">Suivant</button>
+      </nav>
+    }
+  </section>
+}
+
+@if (loading()) {
+  <p class="status" role="status">Chargement du profil…</p>
+} @else if (error()) {
+  @if (!profile()) { <h1>Profil indisponible</h1> }
+  <div class="notice notice--error" role="alert">{{ error() }}</div>
+}

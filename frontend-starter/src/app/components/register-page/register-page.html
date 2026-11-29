@@ -1,71 +1,113 @@
-<section class="card">
-  <h1>Créer un compte</h1>
+<div class="auth-shell">
+  <aside class="auth-visual" aria-label="TP4, atelier de maquettes">
+    <div class="auth-visual__top">
+      <span class="auth-brand">TP4</span>
+      <span class="auth-version">V2</span>
+    </div>
 
-  @if (error()) {
-    <div class="error-banner" role="alert">{{ error() }}</div>
-  }
+    <div class="auth-deck" aria-hidden="true">
+      <div class="auth-ruler">
+        <span>0:00</span>
+        <span>0:48</span>
+        <span>1:36</span>
+        <span>2:12</span>
+      </div>
+      <div class="auth-wave">
+        <span style="--h:.18"></span><span style="--h:.24"></span><span style="--h:.32"></span>
+        <span style="--h:.28"></span><span style="--h:.42"></span><span style="--h:.55"></span>
+        <span style="--h:.48"></span><span style="--h:.36"></span><span style="--h:.62"></span>
+        <span style="--h:.78"></span><span style="--h:.7"></span><span style="--h:.52"></span>
+        <span style="--h:.4"></span><span style="--h:.86"></span><span style="--h:.94"></span>
+        <span style="--h:.72"></span><span style="--h:.5"></span><span style="--h:.34"></span>
+        <span style="--h:.3"></span><span style="--h:.46"></span><span style="--h:.68"></span>
+        <span style="--h:.8"></span><span style="--h:.64"></span><span style="--h:.38"></span>
+        <span style="--h:.44"></span><span style="--h:.58"></span><span style="--h:.4"></span>
+        <span style="--h:.26"></span><span style="--h:.22"></span><span style="--h:.3"></span>
+        <span style="--h:.2"></span>
+        <i class="auth-playhead"></i>
+        <i class="auth-cue" style="left:22%"></i>
+        <i class="auth-cue auth-cue--open" style="left:46%"></i>
+        <i class="auth-cue" style="left:78%"></i>
+      </div>
+    </div>
 
-  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-    <label>
-      Nom d'artiste / Nom complet
-      <input
-        type="text"
-        formControlName="name"
-        placeholder="Jimi Hendrix"
-        [class.input-invalid]="name.invalid && name.touched"
-        autocomplete="name"
-      />
-      @if (name.invalid && name.touched) {
-        @if (name.hasError('required')) {
-          <small class="field-error">Le nom est requis.</small>
-        } @else if (name.hasError('minlength')) {
-          <small class="field-error">Le nom doit comporter au moins 2 caractères.</small>
+    <div class="auth-visual__foot">
+      <p class="auth-quote">La musique se partage mieux avec des retours.</p>
+      <p class="auth-caption">Les commentaires se posent sur le temps, comme en studio.</p>
+    </div>
+  </aside>
+
+  <section class="auth-panel" aria-labelledby="register-title">
+    <a class="auth-back" routerLink="/decouvrir">← Découvrir le catalogue</a>
+    <h1 id="register-title">Créer un compte</h1>
+    <p class="auth-lead">Un espace pour importer tes maquettes, les partager et recevoir des retours.</p>
+
+    @if (error()) {
+      <div class="notice notice--error" role="alert">{{ error() }}</div>
+    }
+
+    <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label>
+        Nom d’artiste / Nom complet
+        <input
+          type="text"
+          formControlName="name"
+          placeholder="Jimi Hendrix"
+          [class.input-invalid]="name.invalid && name.touched"
+          autocomplete="name"
+        />
+        @if (name.invalid && name.touched) {
+          @if (name.hasError('required')) {
+            <small class="field-error">Le nom est requis.</small>
+          } @else if (name.hasError('minlength')) {
+            <small class="field-error">Le nom doit comporter au moins 2 caractères.</small>
+          }
         }
-      }
-    </label>
+      </label>
 
-    <label>
-      Email
-      <input
-        type="email"
-        formControlName="email"
-        placeholder="nom@exemple.com"
-        [class.input-invalid]="email.invalid && email.touched"
-        autocomplete="email"
-      />
-      @if (email.invalid && email.touched) {
-        @if (email.hasError('required')) {
-          <small class="field-error">L'adresse email est requise.</small>
-        } @else if (email.hasError('email')) {
-          <small class="field-error">Le format de l'adresse email est invalide.</small>
+      <label>
+        Email
+        <input
+          type="email"
+          formControlName="email"
+          placeholder="nom@exemple.com"
+          [class.input-invalid]="email.invalid && email.touched"
+          autocomplete="email"
+        />
+        @if (email.invalid && email.touched) {
+          @if (email.hasError('required')) {
+            <small class="field-error">L’adresse email est requise.</small>
+          } @else if (email.hasError('email')) {
+            <small class="field-error">Le format de l’adresse email est invalide.</small>
+          }
         }
-      }
-    </label>
+      </label>
 
-    <label>
-      Mot de passe (8 caractères minimum)
-      <input
-        type="password"
-        formControlName="password"
-        placeholder="••••••••"
-        [class.input-invalid]="password.invalid && password.touched"
-        autocomplete="new-password"
-      />
-      @if (password.invalid && password.touched) {
-        @if (password.hasError('required')) {
-          <small class="field-error">Le mot de passe est requis.</small>
-        } @else if (password.hasError('minlength')) {
-          <small class="field-error">Le mot de passe doit comporter au moins 8 caractères.</small>
+      <label>
+        Mot de passe (8 caractères minimum)
+        <input
+          type="password"
+          formControlName="password"
+          placeholder="••••••••"
+          [class.input-invalid]="password.invalid && password.touched"
+          autocomplete="new-password"
+        />
+        @if (password.invalid && password.touched) {
+          @if (password.hasError('required')) {
+            <small class="field-error">Le mot de passe est requis.</small>
+          } @else if (password.hasError('minlength')) {
+            <small class="field-error">Le mot de passe doit comporter au moins 8 caractères.</small>
+          }
         }
-      }
-    </label>
+      </label>
 
-    <button type="submit" [disabled]="loading()">
-      {{ loading() ? 'Création en cours...' : 'Créer mon compte' }}
-    </button>
-  </form>
+      <button type="submit" class="btn-primary auth-submit" [disabled]="loading()">
+        {{ loading() ? 'Création en cours…' : 'Créer mon compte' }}
+      </button>
+    </form>
 
-  <p>
-    Déjà inscrit ? <a routerLink="/login">Se connecter</a>
-  </p>
-</section>
+    <p class="auth-switch">
+      Déjà inscrit ? <a routerLink="/login">Se connecter</a>
+    </p>
+  </section>
+</div>

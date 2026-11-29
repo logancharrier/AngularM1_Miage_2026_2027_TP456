@@ -8,6 +8,10 @@ import bcrypt from "bcryptjs";
 const schema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, minlength: 2 },
+    pseudo: { type: String, trim: true, default: "", maxlength: 32 },
+    bio: { type: String, trim: true, default: "", maxlength: 240 },
+    photoMimeType: { type: String, enum: ["image/jpeg", "image/png", "image/webp"] },
+    photoBytes: { type: Buffer, select: false },
     email: {
       type: String,
       required: true,
@@ -54,6 +58,9 @@ schema.methods.toPublic = function () {
     id: this.id,
     name: this.name,
     email: this.email,
+    pseudo: this.pseudo,
+    bio: this.bio,
+    hasPhoto: Boolean(this.photoMimeType),
     createdAt: this.createdAt,
   };
 };

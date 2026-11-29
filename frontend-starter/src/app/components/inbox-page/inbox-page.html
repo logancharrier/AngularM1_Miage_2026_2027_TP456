@@ -1,0 +1,99 @@
+<header class="page-head">
+  <div class="page-head__bar">
+    <div>
+      <h1>{{ isNotifications ? 'Notifications' : 'Partagés avec moi' }}</h1>
+      @if (isNotifications) {
+        <p class="lead">
+          {{ notices.unread() }} notification{{ notices.unread() === 1 ? '' : 's' }} non lue{{ notices.unread() === 1 ? '' : 's' }}.
+        </p>
+      } @else {
+        <p class="lead">Les maquettes que tes amis t’ont envoyées, avec leurs messages.</p>
+      }
+    </div>
+    @if (isNotifications) {
+      <div class="page-head__actions">
+        <button
+          type="button"
+          (click)="notices.mark()"
+          [disabled]="notices.marking() || loading() || notices.unread() === 0"
+        >
+          Tout marquer comme lu
+        </button>
+      </div>
+    }
+  </div>
+  @if (!isNotifications) {
+    <nav class="workspace-nav" aria-label="Bibliothèque">
+      <a routerLink="/tracks">Mes maquettes</a>
+      <a routerLink="/partages" aria-current="page">Partagés avec moi</a>
+    </nav>
+  }
+</header>
+
+@if (loading()) { <p class="status" role="status">Chargement…</p> }
+@if (error()) { <div class="notice notice--error" role="alert">{{ error() }}</div> }
+
+@if (isNotifications) {
+  <section class="notice-feed" aria-label="Notifications récentes">
+    @for (notice of notices.items(); track notice.id) {
+      <article class="notice-row" [class.notice-row--unread]="!notice.readAt">
+        <div class="notice-row__body">
+          <p class="notice-row__text">{{ label(notice) }}</p>
+          <time class="notice-row__time" [attr.datetime]="notice.createdAt">{{ notice.createdAt | date:"dd/MM/yyyy 'à' HH:mm" }}</time>
+        </div>
+        <div class="notice-row__actions">
+          <a [routerLink]="notice.trackId ? ['/tracks', notice.trackId] : ['/amis']" (click)="!notice.readAt && notices.mark(notice.id)">Ouvrir</a>
+          @if (!notice.readAt) {
+            <button type="button" class="btn btn-sm" (click)="notices.mark(notice.id)" [disabled]="notices.marking() || loading()">
+              Marquer comme lue
+            </button>
+          }
+        </div>
+      </article>
+    } @empty {
+      @if (!loading() && !error()) {
+        <div class="empty-state">
+          <h2>Aucune notification</h2>
+          <p>Les demandes d’amis, les partages et les retours apparaîtront ici.</p>
+        </div>
+      }
+    }
+  </section>
+} @else {
+  <section class="share-list" aria-label="Maquettes partagées">
+    @for (share of shares(); track share.id) {
+      <article class="share">
+        <div class="share__version" [attr.aria-label]="'Version ' + share.latestVersion">V{{ share.latestVersion }}</div>
+
+        <div class="share__body">
+          <div class="share__head">
+            <h2><a [routerLink]="['/tracks', share.id]">{{ share.title }}</a></h2>
+            @if (share.hasNewVersion) { <span class="chip chip--signal">Version à découvrir</span> }
+          </div>
+
+          <div class="share__author">
+            <app-profile-avatar
+              class="share__avatar"
+              [name]="share.author.name"
+              [url]="share.author.photoUrl ?? null"
+              aria-hidden="true"
+            />
+            <p class="muted">Envoyée par {{ share.author.pseudo || share.author.name }}</p>
+            <time class="muted" [attr.datetime]="share.sharedAt">{{ share.sharedAt | date:'dd/MM/yyyy' }}</time>
+          </div>
+
+          @if (share.message) { <blockquote class="share__message">{{ share.message }}</blockquote> }
+
+          <a class="btn btn-sm" [routerLink]="['/tracks', share.id]">Ouvrir la maquette</a>
+        </div>
+      </article>
+    } @empty {
+      @if (!loading() && !error()) {
+        <div class="empty-state">
+          <h2>Rien de partagé pour l’instant</h2>
+          <p>Quand un ami t’envoie une maquette, elle apparaîtra ici avec son message.</p>
+        </div>
+      }
+    }
+  </section>
+}

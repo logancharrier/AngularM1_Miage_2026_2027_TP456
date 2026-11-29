@@ -1,24 +1,43 @@
-<header>
-  <div class="brand">
-    <a routerLink="/" class="brand-link">
-      <b>Guitar Practice Cloud</b>
-      <small>Le cloud qui manque à votre ampli</small>
-    </a>
-  </div>
-  <nav aria-label="Navigation principale">
-    @if (auth.token()) {
-      <a routerLink="/tracks" routerLinkActive="active">Backing tracks</a>
-      <a routerLink="/profile" routerLinkActive="active">
-        Profil @if (auth.currentUser(); as user) { ({{ user.name }}) }
-      </a>
-      <button type="button" class="btn-logout" (click)="logout()">Déconnexion</button>
-    } @else {
-      <a routerLink="/login" routerLinkActive="active">Connexion</a>
-      <a routerLink="/register" routerLinkActive="active">Inscription</a>
-    }
-  </nav>
-</header>
+<a class="skip-link" href="#content">Aller au contenu</a>
+<header class="app-header">
+  <div class="header-inner">
+    <a routerLink="/" class="brand" aria-label="TP4, accueil">TP4</a>
 
-<main>
+    <nav class="main-nav" aria-label="Navigation principale">
+      <a routerLink="/decouvrir" routerLinkActive="active" ariaCurrentWhenActive="page">Découvrir</a>
+      @if (auth.token()) {
+        <a routerLink="/tracks" routerLinkActive="active" ariaCurrentWhenActive="page">Mes maquettes</a>
+        <a routerLink="/amis" routerLinkActive="active" ariaCurrentWhenActive="page">Amis</a>
+      }
+    </nav>
+
+    <div class="header-tools">
+      @if (auth.token()) {
+        <app-notification-bell />
+        <details class="account-menu" #accountMenu>
+          <summary [attr.aria-label]="'Compte de ' + displayName()">
+            <app-profile-avatar
+              class="account-avatar"
+              [name]="displayName()"
+              [url]="null"
+            />
+            <span class="account-name">{{ displayName() }}</span>
+            <svg class="chevron" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+              <path d="M2 4.5 6 8.5l4-4" fill="none" stroke="currentColor" stroke-width="1.8" />
+            </svg>
+          </summary>
+          <div class="account-panel">
+            <a routerLink="/profile" routerLinkActive="active" ariaCurrentWhenActive="page" (click)="accountMenu.open = false">Profil</a>
+            <button type="button" class="btn-ghost" (click)="accountMenu.open = false; logout()">Déconnexion</button>
+          </div>
+        </details>
+      } @else {
+        <a class="tool-link" routerLink="/login" routerLinkActive="active" ariaCurrentWhenActive="page">Connexion</a>
+        <a class="button-link btn-signal btn-sm" routerLink="/register">Créer un compte</a>
+      }
+    </div>
+  </div>
+</header>
+<main id="content" tabindex="-1">
   <router-outlet />
 </main>

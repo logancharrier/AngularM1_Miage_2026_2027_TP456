@@ -1,0 +1,9 @@
+@if (url(); as source) {
+  @if (source !== failedUrl()) {
+    <img [src]="source" alt="" (error)="failedUrl.set(source)" />
+  } @else {
+    {{ name().slice(0, 1).toUpperCase() }}
+  }
+} @else {
+  {{ name().slice(0, 1).toUpperCase() }}
+}

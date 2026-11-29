@@ -2,6 +2,9 @@
 export interface User {
   id: string;
   name: string;
+  pseudo?: string;
+  bio?: string;
+  hasPhoto?: boolean;
   email: string;
   createdAt: string;
 }

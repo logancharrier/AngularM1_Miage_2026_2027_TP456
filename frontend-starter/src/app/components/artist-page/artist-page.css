@@ -1,0 +1,35 @@
+.artist-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.2rem, 4vw, 2.5rem);
+  margin: 0 0 2rem;
+  padding: clamp(1.4rem, 4vw, 2.8rem);
+  border-radius: var(--radius);
+  border-bottom: 4px solid var(--signal);
+  background: var(--accent);
+  color: #fff;
+}
+
+.artist-hero__avatar {
+  --avatar-size: clamp(4.5rem, 12vw, 8rem);
+  --avatar-radius: 3px;
+  --avatar-background: var(--signal);
+  --avatar-ink: var(--ink);
+  --avatar-font-size: clamp(2rem, 6vw, 3.6rem);
+}
+
+.artist-hero h1 { margin: 0; overflow-wrap: anywhere; }
+.artist-hero__bio {
+  max-width: 60ch;
+  margin: .55rem 0 0;
+  color: #e4ebfc;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.artist-hero__count { margin: .8rem 0 0; color: #c9d6f4; font-size: .82rem; }
+
+@media (max-width: 560px) {
+  .artist-hero { grid-template-columns: 1fr; align-items: start; }
+  .artist-hero__avatar { --avatar-size: 4rem; }
+}

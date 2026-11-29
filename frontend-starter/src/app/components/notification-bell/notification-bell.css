@@ -1,0 +1,97 @@
+:host { display: block; }
+
+.bell { position: relative; }
+
+summary {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: var(--radius-sm);
+  list-style: none;
+  color: #d7e0eb;
+  cursor: pointer;
+}
+summary::-webkit-details-marker { display: none; }
+summary:hover, details[open] summary { background: var(--ink-soft); color: #fff; }
+.bell-icon { display: block; }
+
+.count {
+  position: absolute;
+  top: -.1rem;
+  right: -.15rem;
+  min-width: 1.1rem;
+  padding: 0 .2rem;
+  border-radius: 1rem;
+  background: var(--signal);
+  color: var(--ink);
+  font-size: .68rem;
+  font-weight: 700;
+  line-height: 1.25rem;
+  text-align: center;
+}
+
+.bell-panel {
+  position: absolute;
+  top: calc(100% + .55rem);
+  right: 0;
+  z-index: 40;
+  width: min(23rem, calc(100vw - 2rem));
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+}
+
+.bell-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  flex-wrap: wrap;
+  padding: .8rem .9rem;
+  border-bottom: 1px solid var(--line);
+}
+.bell-heading strong { font-size: .88rem; }
+
+.bell-list { display: grid; }
+
+.bell-item {
+  display: grid;
+  gap: .12rem;
+  padding: .6rem .9rem;
+  border-top: 1px solid var(--line);
+  color: inherit;
+  text-decoration: none;
+}
+.bell-item:first-child { border-top: 0; }
+.bell-item:hover { background: var(--paper); }
+.bell-item--unread { background: var(--soft-blue); box-shadow: inset 3px 0 0 var(--signal); }
+.bell-item--unread:hover { background: var(--soft-blue-deep); }
+.bell-item__text { font-size: .84rem; line-height: 1.35; }
+.bell-item--unread .bell-item__text { font-weight: 650; }
+.bell-item time { color: var(--muted); font-size: .74rem; }
+
+.bell-empty { margin: 0; padding: .9rem; font-size: .84rem; }
+.bell-status, .bell-error { margin: .6rem .9rem; }
+.bell-error { padding: .5rem .6rem; }
+
+.bell-footer {
+  padding: .55rem .9rem;
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+.bell-history { font-size: .8rem; font-weight: 600; }
+
+@media (max-width: 550px) {
+  .bell-panel {
+    position: fixed;
+    top: auto;
+    right: 1rem;
+    left: 1rem;
+    width: auto;
+  }
+}

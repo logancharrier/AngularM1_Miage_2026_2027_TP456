@@ -1,1 +1,73 @@
-:host { display: block; max-width: 700px; margin: 0 auto; }
+.profile-layout {
+  display: grid;
+  grid-template-columns: minmax(16rem, .8fr) minmax(0, 1.4fr);
+  gap: 1.2rem;
+  align-items: start;
+}
+
+.identity {
+  padding: 1.4rem;
+  border: 1px solid var(--ink);
+  border-top: 3px solid var(--signal);
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+}
+
+.identity__avatar {
+  --avatar-size: 6rem;
+  --avatar-radius: 3px;
+  --avatar-background: var(--signal);
+  --avatar-ink: var(--ink);
+  --avatar-font-size: 2.2rem;
+}
+
+.identity__name { margin-top: .9rem; }
+.identity__name h2 { margin: 0; color: #fff; font-size: 1.8rem; overflow-wrap: anywhere; }
+.identity__name .muted { margin: .15rem 0 0; color: #aebed1; }
+
+.identity__meta {
+  margin: 1.2rem 0 0;
+  padding-top: .8rem;
+  border-top: 1px solid #34475e;
+}
+.identity__meta div + div { margin-top: .6rem; }
+.identity__meta dt { color: #aebed1; font-size: .72rem; }
+.identity__meta dd { margin: .1rem 0 0; font-size: .86rem; overflow-wrap: anywhere; }
+
+.identity__photo {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #34475e;
+}
+.identity__photo h3 { margin: 0 0 .2rem; color: #fff; font-size: .9rem; }
+.identity__photo label { color: #dbe4ef; }
+.identity__photo input[type=file] { color: #aebed1; }
+.identity__photo input::file-selector-button {
+  border-color: #5a6c82;
+  background: #26384e;
+  color: #fff;
+}
+.identity__photo input::file-selector-button:hover { background: #34475e; }
+.identity__photo .btn { border-color: #5a6c82; background: transparent; color: #fff; }
+.identity__photo .btn:not(:disabled):hover { background: #2a3c53; border-color: #8fa1b6; }
+.identity__photo .status { color: #aebed1; }
+.identity__photo .notice--error { background: #4a2320; border-color: #ff9c8f; color: #ffd6d1; }
+.identity__photo .notice--success { background: #1f3b2a; border-color: #8fce9f; color: #d9f3df; }
+
+.identity__session {
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid #34475e;
+}
+.identity__session .btn-danger { border-color: #7a4a44; color: #ffb4a8; }
+.identity__session .btn-danger:not(:disabled):hover { background: #4a2320; border-color: #ff9c8f; }
+.identity :focus-visible { outline-color: var(--signal); }
+
+.profile-form label { margin-top: .8rem; }
+.profile-form label:first-child { margin-top: 0; }
+.profile-form .field-help { display: block; margin-top: .4rem; }
+
+@media (max-width: 880px) {
+  .profile-layout { grid-template-columns: 1fr; }
+}

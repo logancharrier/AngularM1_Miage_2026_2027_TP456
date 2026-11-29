@@ -1,0 +1,35 @@
+<div class="waveform" [class.waveform--error]="error()">
+  <canvas
+    #canvas
+    tabindex="0"
+    role="slider"
+    aria-label="Position de lecture"
+    aria-orientation="horizontal"
+    [attr.aria-valuemin]="0"
+    [attr.aria-valuemax]="total()"
+    [attr.aria-valuenow]="currentTime()"
+    [attr.aria-valuetext]="time(currentTime()) + ' sur ' + time(total())"
+    (click)="onClick($event)"
+    (keydown)="onKeydown($event)"
+  ></canvas>
+
+  @for (marker of markers(); track marker.id) {
+    @if (position(marker.second) !== null) {
+      <button
+        type="button"
+        class="waveform__marker"
+        [class.waveform__marker--resolved]="marker.resolved"
+        [style.left.%]="position(marker.second)"
+        [attr.title]="marker.label || ('Aller à ' + time(marker.second))"
+        [attr.aria-label]="marker.label || ('Aller à ' + time(marker.second))"
+        (click)="go(marker.second, $event)"
+      ></button>
+    }
+  }
+
+  @if (loading()) {
+    <span class="waveform__status" role="status">Forme d’onde…</span>
+  } @else if (error()) {
+    <span class="waveform__status" role="status">Forme d’onde indisponible</span>
+  }
+</div>

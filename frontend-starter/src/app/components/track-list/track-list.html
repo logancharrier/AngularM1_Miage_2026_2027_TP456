@@ -1,0 +1,46 @@
+<ol class="track-index">
+  @for (track of tracks(); track track.id; let i = $index) {
+    <li class="track-row">
+      <span class="track-num" aria-hidden="true">{{ position(i) }}</span>
+
+      <div class="track-main">
+        <div class="track-top">
+          <h3 class="track-title">
+            <a [routerLink]="['/decouvrir', track.id]">{{ track.title }}</a>
+          </h3>
+          <a
+            class="btn track-play"
+            [routerLink]="['/decouvrir', track.id]"
+            [attr.aria-label]="'Écouter ' + track.title"
+          >
+            <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+              <path d="M3 1.5v9l7-4.5z" fill="currentColor" />
+            </svg>
+            <span>Écouter</span>
+          </a>
+        </div>
+
+        <p class="meta track-meta">
+          @if (track.artist) { <span class="track-artist">{{ track.artist }}</span> }
+          @if (showPublisher() && track.author; as author) {
+            <span>par <a [routerLink]="['/artistes', author.id]">{{ author.name }}</a></span>
+          }
+          <span>V{{ track.version.number }}</span>
+          <time [attr.datetime]="track.publishedAt">{{ track.publishedAt | date:'dd/MM/yyyy' }}</time>
+        </p>
+
+        @if (track.description) { <p class="track-desc">{{ track.description }}</p> }
+
+        @if (track.tags.length) {
+          <ul class="tag-list">
+            @for (tag of track.tags; track tag) { <li>{{ tag }}</li> }
+          </ul>
+        }
+      </div>
+    </li>
+  } @empty {
+    <li class="track-empty">
+      <p>{{ empty() }}</p>
+    </li>
+  }
+</ol>
