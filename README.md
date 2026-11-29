@@ -29,7 +29,9 @@ cp -n .env.example .env
 ```
 
 Dans `backend/.env`, renseigner `JWT_SECRET` (32 caractères minimum) et
-adapter `MONGODB_URI` si besoin. Démarrer ensuite le backend.
+utiliser l’URI d’exemple si MongoDB tourne en local sur le port 27017.
+Pour une base distante, voir le [guide MongoDB Atlas](ATLAS_SETUP.md).
+Démarrer ensuite le backend.
 
 ```bash
 npm start

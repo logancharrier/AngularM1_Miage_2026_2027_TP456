@@ -1,14 +1,20 @@
 # Découpage des TP4–6
 
-| Tâche | Ce qui a été fait | Vérification |
-|---|---|---|
-| Reprendre les TP1–3 | Comptes, profil et bibliothèque paginée | Lancer les deux serveurs, se connecter et écouter un fichier |
-| Enrichir la bibliothèque | Import avec progression, métadonnées, filtres et suppression | Importer un MP3 et retrouver la maquette dans la liste |
-| Créer le catalogue public | Recherche, ajouts récents, profils des personnes qui publient | Trouver un titre et l’écouter sans compte |
-| Ajouter les amis et le partage | Demandes d’ami, partage privé et retrait d’accès | Vérifier les droits avec deux comptes avant et après le retrait |
-| Gérer les versions | V1 à l’import, versions suivantes et choix de la version publiée | Publier une V2 et retrouver les retours sur la V1 |
-| Ajouter les retours | Commentaires horodatés, réponses, filtres et tri | Cliquer sur un repère de la forme d’onde pour réécouter le passage |
-| Ajouter les notifications | Cloche, historique, compteur et actualisation en direct | Envoyer une demande d’ami pendant que l’autre compte est connecté |
-| Refaire l’interface | Navigation, vues du catalogue et du studio, formulaires et adaptation mobile | Vérifier les principaux écrans en largeur bureau et mobile |
+La connexion, l’import et la lecture audio des TP1–3 servent de base au projet.
 
-Le [rapport](REPORT.md) décrit le parcours complet et les résultats des tests.
+| Tâche | Travail réalisé | Comment vérifier |
+|---|---|---|
+| Reprendre les TP1–3 | Réutiliser les comptes, le profil et la bibliothèque paginée dans le dépôt du mini-projet | Lancer les deux serveurs, se connecter et lire un fichier depuis sa bibliothèque |
+| Enrichir la bibliothèque | Ajouter les métadonnées et les tags, la recherche et le filtre public/privé | Modifier le titre d’une maquette et la retrouver avec le filtre **Privées** |
+| Gérer les versions | Créer une V1 à l’import, ajouter une V2 avec une note et choisir la version publiée | Publier la V2 et vérifier que la V1 reste accessible dans l’espace de travail |
+| Ouvrir le catalogue public | Afficher les ajouts récents et permettre la recherche par titre, artiste ou tag, l’écoute et le téléchargement | Depuis une session anonyme, chercher et télécharger la version publiée |
+| Enrichir les profils | Ajouter le pseudo, la bio et la photo. Relier le compte à ses titres publics | Modifier le profil, puis cliquer sur son nom dans **Découvrir** et sur une fiche morceau |
+| Gérer les amis | Rechercher un compte, envoyer, accepter, refuser ou annuler une demande. Retirer un ami et afficher ses publications récentes | Utiliser deux comptes pour envoyer puis accepter une invitation et retrouver l’ami dans la liste |
+| Partager en privé | Accorder l’accès à une maquette avec un message. Signaler les nouvelles versions dans **Partagés avec moi** et permettre le retrait d’accès | Lire une version avec le compte invité, ajouter une V2, puis retirer le partage et rouvrir le lien privé |
+| Ajouter les retours | Associer les commentaires à une version, répondre, modifier ou supprimer ses messages. Trier et filtrer les retours, puis les marquer comme traités un par un ou en groupe | Commenter la V1, marquer un retour comme traité et vérifier qu’il ne figure plus dans le filtre **À traiter** |
+| Afficher la forme d’onde | Calculer l’onde à partir de l’audio, permettre le déplacement à la souris ou au clavier et afficher les repères des commentaires | Déplacer la tête de lecture avec les flèches du clavier, puis cliquer sur un repère pour retrouver le passage |
+| Ajouter les notifications | Actualiser la cloche en direct pour les demandes, acceptations, partages, nouvelles versions et retours. Afficher l’historique horodaté et gérer les non-lus | Envoyer une invitation pendant que le destinataire est sur une autre page, puis ouvrir la cloche et marquer la notification comme lue |
+| Refaire l’interface | Revoir la palette, la typographie, la navigation et les écrans de travail avec la compétence `frontend-design` | Ouvrir le catalogue, le lecteur et le profil en largeur bureau et mobile |
+| Préparer le rendu | Documenter l’installation et vérifier le build, les tests et le parcours à deux comptes | Suivre le [README](README.md) et refaire le scénario décrit dans le [rapport](REPORT.md) |
+
+Le [rapport](REPORT.md) contient les résultats des vérifications effectuées.
