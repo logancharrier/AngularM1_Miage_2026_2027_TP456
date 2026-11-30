@@ -67,7 +67,6 @@
             />
             <audio
               #player
-              controls
               [attr.preload]="isPublic ? 'metadata' : 'auto'"
               [src]="audioSource()"
               (loadedmetadata)="syncPlayer()"
@@ -76,6 +75,7 @@
               (error)="audioFailed()"
               [attr.aria-label]="'Lecteur de ' + item.title"
             ></audio>
+            <app-audio-controls [player]="player" />
           } @else if (audioBusy()) {
             <p class="status console__status" role="status">Chargement de l’audio…</p>
           } @else if (audioError() && !isPublic) {

@@ -28,6 +28,8 @@
   overflow-wrap: anywhere;
 }
 .artist-hero__count { margin: .8rem 0 0; color: #c9d6f4; font-size: .82rem; }
+.artist-hero__friend { margin-top: 1rem; }
+.artist-hero__friend p { margin: .45rem 0; font-size: .84rem; }
 
 @media (max-width: 560px) {
   .artist-hero { grid-template-columns: 1fr; align-items: start; }

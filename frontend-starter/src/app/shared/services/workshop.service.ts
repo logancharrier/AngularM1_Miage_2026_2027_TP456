@@ -72,7 +72,7 @@ export class WorkshopService {
   }
 
   invite(userId: string) {
-    return this.http.post('/api/friendships', { userId });
+    return this.http.post<{ id: string }>('/api/friendships', { userId });
   }
 
   accept(id: string) {

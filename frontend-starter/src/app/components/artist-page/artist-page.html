@@ -14,6 +14,32 @@
       <p class="artist-hero__count">
         {{ result.tracks.total }} titre{{ result.tracks.total === 1 ? '' : 's' }} publié{{ result.tracks.total === 1 ? '' : 's' }}
       </p>
+      @if (auth.currentUser()?.id !== result.artist.id) {
+        <div class="artist-hero__friend">
+          @if (!auth.token()) {
+            <a class="btn btn-signal" routerLink="/login" [queryParams]="{ artist: result.artist.id }">
+              Se connecter pour ajouter en ami
+            </a>
+          } @else if (relationError()) {
+            <p role="alert">{{ relationError() }}</p>
+            <button type="button" class="btn" (click)="refreshRelation()">Réessayer</button>
+          } @else if (relation(); as link) {
+            @if (link.status === 'accepted') {
+              <span class="chip" role="status">Ami</span>
+            } @else if (link.outgoing) {
+              <span class="chip" role="status">Demande envoyée</span>
+            } @else {
+              <a class="btn btn-signal" routerLink="/amis">Répondre à la demande d’ami</a>
+            }
+          } @else {
+            <button type="button" class="btn btn-signal"
+              [disabled]="checkingRelation() || sending()" (click)="requestFriendship()">
+              {{ sending() ? 'Envoi en cours…' : 'Demander en ami' }}
+            </button>
+          }
+          @if (invitationError()) { <p role="alert">{{ invitationError() }}</p> }
+        </div>
+      }
     </div>
   </header>
 

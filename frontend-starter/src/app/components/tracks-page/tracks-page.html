@@ -121,7 +121,8 @@
         @if (audioLoading()) { <p class="status" role="status">Chargement de l’audio…</p> }
         @if (audioError()) { <div class="notice notice--error" role="alert">{{ audioError() }}</div> }
         @if (audioUrl()) {
-          <audio [src]="audioUrl()" controls autoplay (error)="onAudioError()" [attr.aria-label]="'Lecteur de ' + activeTrack.title"></audio>
+          <audio #player [src]="audioUrl()" autoplay (error)="onAudioError()" [attr.aria-label]="'Lecteur de ' + activeTrack.title"></audio>
+          <app-audio-controls [player]="player" [downloadName]="activeTrack.originalName" />
         }
       </div>
     }

@@ -87,7 +87,6 @@
   --wave-focus: var(--signal);
   --wave-status: #c3d0e0;
 }
-.console audio { margin: .4rem 0 .5rem; color-scheme: dark; }
 .console__status { color: #c3d0e0; }
 .console .notice--error { background: #4a2320; border-color: #ff9c8f; color: #ffd6d1; }
 .console__foot {

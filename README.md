@@ -3,6 +3,12 @@
 **Une application pour partager des maquettes audio et recueillir des retours.**
 Le projet reprend la bibliothèque des TP1–3 et y ajoute le partage entre comptes.
 
+## Lien vers la vidéo de démonstration 
+
+Ayant un doute sur le format de la vidéo de démonstration que vous souhaitez, j'avais d'abord réalisé une première version avec mes explications mais la vidéo durait 8 minutes, c'est pourquoi j'ai préféré vous proposer une version courte avec montage sans commentaires qui montre concrètement les différentes fonctionnalités du projet.
+
+https://youtu.be/ksJIyA-6vzY 
+
 ## Ajouts par rapport aux TP1–3
 
 Les comptes, l’import et la lecture audio existaient déjà.

@@ -9,13 +9,14 @@ import { Review, Friendship, PublishedTrack, StudioTrack, Version } from '../../
 import { AuthService } from '../../shared/services/auth.service';
 import { errorMessage, WorkshopService } from '../../shared/services/workshop.service';
 
+import { AudioControlsComponent } from '../audio-controls/audio-controls';
 import { ProfileAvatarComponent } from '../profile-avatar/profile-avatar';
 import { WaveformComponent } from '../waveform/waveform';
 
 type ReviewThread = { review: Review; replies: Review[] };
 
 @Component({
-  imports: [DatePipe, NgTemplateOutlet, ReactiveFormsModule, RouterLink, ProfileAvatarComponent, WaveformComponent],
+  imports: [DatePipe, NgTemplateOutlet, ReactiveFormsModule, RouterLink, AudioControlsComponent, ProfileAvatarComponent, WaveformComponent],
   templateUrl: './studio-page.html',
   styleUrl: './studio-page.css',
 })

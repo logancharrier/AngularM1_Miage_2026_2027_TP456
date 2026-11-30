@@ -6,6 +6,7 @@ import { HttpEventType } from '@angular/common/http';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Track } from '../../shared/models/track.model';
 import { TrackService } from '../../shared/services/track.service';
+import { AudioControlsComponent } from '../audio-controls/audio-controls';
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25 Mo (conforme backend)
 const ALLOWED_MIME_TYPES = new Set([
@@ -20,7 +21,7 @@ const ALLOWED_EXTENSIONS = ['.mp3', '.wav', '.ogg', '.m4a', '.mp4'];
 
 @Component({
   selector: 'app-tracks-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, AudioControlsComponent],
   templateUrl: './tracks-page.html',
   styleUrl: './tracks-page.css',
 })

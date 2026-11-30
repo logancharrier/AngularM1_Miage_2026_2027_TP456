@@ -1,0 +1,77 @@
+<button
+  type="button"
+  class="play"
+  [attr.aria-label]="paused() ? 'Lire' : 'Mettre en pause'"
+  (click)="togglePlayback()"
+>
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    @if (paused()) {
+      <path d="M8 5v14l11-7z" />
+    } @else {
+      <path d="M7 5h4v14H7zM14 5h4v14h-4z" />
+    }
+  </svg>
+</button>
+
+<div class="timeline">
+  <input
+    #position
+    type="range"
+    min="0"
+    [max]="duration()"
+    step="any"
+    [disabled]="!duration()"
+    [value]="currentTime()"
+    aria-label="Progression du lecteur"
+    [attr.aria-valuetext]="time(currentTime()) + ' sur ' + time(duration())"
+    (input)="seek(position.valueAsNumber)"
+    (keydown)="onPlaybackKey($event)"
+  >
+  <span aria-hidden="true">{{ time(currentTime()) }} / {{ time(duration()) }}</span>
+</div>
+
+<div class="volume">
+  <button
+    type="button"
+    [attr.aria-label]="percent() === 0 ? 'Rétablir le son' : 'Couper le son'"
+    (click)="toggleMute()"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 9h4l5-4v14l-5-4H3z" />
+      @if (percent() === 0) {
+        <path d="m16 9 5 6m0-6-5 6" />
+      } @else {
+        <path d="M15.5 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12" />
+      }
+    </svg>
+  </button>
+  <label class="volume-slider">
+    <input
+      #volume
+      type="range"
+      min="0"
+      max="100"
+      [value]="percent()"
+      aria-label="Volume"
+      [attr.aria-valuetext]="percent() + ' %'"
+      (input)="setVolume(volume.valueAsNumber)"
+    >
+    <span aria-hidden="true">{{ percent() }} %</span>
+  </label>
+</div>
+
+<select aria-label="Vitesse de lecture" [formControl]="speed">
+  @for (rate of playbackRates; track rate.value) {
+    <option [ngValue]="rate.value">{{ rate.label }}</option>
+  }
+</select>
+
+@if (downloadName()) {
+  <a [href]="player().src" [attr.download]="downloadName()" aria-label="Télécharger l’audio">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+      stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4" />
+    </svg>
+  </a>
+}

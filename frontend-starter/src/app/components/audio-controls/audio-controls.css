@@ -1,0 +1,118 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem;
+  margin: .55rem 0;
+  color: #fff;
+  color-scheme: dark;
+}
+
+button,
+a,
+select {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2.25rem;
+  min-height: 2.25rem;
+  padding: .3rem;
+  border: 1px solid #5a6c82;
+  border-radius: var(--radius-sm);
+  background: #101c2d;
+  color: inherit;
+}
+
+button:not(:disabled):hover,
+a:hover {
+  background: #2a3c53;
+  border-color: #8fa1b6;
+}
+
+button.play,
+button.play:not(:disabled):hover {
+  border-color: var(--signal);
+  background: var(--signal);
+  color: var(--ink);
+}
+
+svg {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.play svg {
+  fill: currentColor;
+}
+
+select {
+  width: 4.65rem;
+  padding-inline: .5rem;
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.timeline {
+  display: grid;
+  flex: auto;
+  min-width: 4.5rem;
+}
+
+span {
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.timeline span {
+  color: #c3d0e0;
+}
+
+input {
+  width: 100%;
+  min-height: 1.4rem;
+  margin: 0;
+  accent-color: var(--signal);
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline-color: var(--signal);
+}
+
+.volume {
+  display: flex;
+  flex: 0 1 11rem;
+  align-items: center;
+  gap: .45rem;
+  min-width: 8rem;
+}
+
+.volume-slider {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: .4rem;
+  min-width: 0;
+}
+
+.volume-slider input {
+  min-width: 0;
+  min-height: 2.75rem;
+}
+
+.volume-slider span {
+  flex: 0 0 5ch;
+  text-align: right;
+}
+
+@media (max-width: 34rem) {
+  .timeline {
+    flex-basis: calc(100% - 2.75rem);
+  }
+
+  .volume {
+    flex: 1;
+  }
+}

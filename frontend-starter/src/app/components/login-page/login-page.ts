@@ -1,6 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../shared/services/auth.service';
 
 @Component({
@@ -11,16 +11,17 @@ import { AuthService } from '../../shared/services/auth.service';
 export class LoginPageComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
 
   readonly error = signal('');
   readonly loading = signal(false);
 
   readonly form = new FormGroup({
-    email: new FormControl('demo@example.com', {
+    email: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required, Validators.email],
     }),
-    password: new FormControl('Demo1234!', {
+    password: new FormControl('', {
       nonNullable: true,
       validators: [Validators.required],
     }),
@@ -48,7 +49,12 @@ export class LoginPageComponent {
       next: () => {
         this.loading.set(false);
         console.debug('[LoginPage] Connexion réussie');
-        void this.router.navigateByUrl('/tracks');
+        const artist = this.route.snapshot.queryParamMap.get('artist');
+        if (artist && /^[a-f\d]{24}$/i.test(artist)) {
+          void this.router.navigate(['/artistes', artist]);
+        } else {
+          void this.router.navigateByUrl('/tracks');
+        }
       },
       error: (error: { error?: { message?: string } }) => {
         this.loading.set(false);
